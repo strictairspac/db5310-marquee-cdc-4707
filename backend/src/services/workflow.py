@@ -102,3 +102,31 @@ def review(identity, note, actor):
             raise HTTPException(409, '该证据已经复核')
         log(conn, actor, 'review', identity)
         return found(conn, evidence, identity)
+
+
+def _evidence_report(identity):
+    with engine.connect() as conn:
+        row = found(conn, evidence, identity)
+    sections = {section['title']: section['rows'] for section in row['report']['sections']}
+    return row, sections
+
+
+def handover_status(identity):
+    """查询一次执行里各分区的管理台换机交接状态。"""
+    row, sections = _evidence_report(identity)
+    return {
+        'evidence_id': identity,
+        'run_id': row['run_id'],
+        'streams': sections.get('分区位点与交接状态', []),
+        'handovers': sections.get('换机交接单处置', []),
+    }
+
+
+def projection_sources(identity):
+    """查询在用牌面及其来源管理台机号、来源序号。"""
+    row, sections = _evidence_report(identity)
+    return {
+        'evidence_id': identity,
+        'run_id': row['run_id'],
+        'signs': sections.get('牌面发布单', []),
+    }

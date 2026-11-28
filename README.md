@@ -7,6 +7,7 @@
 - 牌面目录
 - 变更批次
 - 断点续放
+- 管理台换机交接
 - 牌面发布单
 
 ## 本地运行
@@ -46,6 +47,21 @@ docker compose up -d --build --wait
 | redis | Redis 7，追加日志卷保存队列唤醒信号 |
 
 编辑 `backend/src/services/domain.py` 可修改试算方法与业务表单说明。API 路由、数据定义和页面位于 `backend/src/routes/`、`backend/src/models/` 与 `frontend/src/pages/`。开发时更新源文件后重新构建对应服务。
+
+### 换机交接查询接口
+
+执行证据除页面展示外，还提供两个只读接口（需登录令牌）：
+
+- `GET /api/evidence/{id}/handovers`：该执行各分区的交接状态与每张交接单的处置（待生效、已切换、已退回及原因、切换批号）。
+- `GET /api/evidence/{id}/sign-sources`：在用牌面清单及每块牌面的来源管理台机号、来源序号。
+
+### 测试
+
+换机交接领域逻辑可用标准库直接运行，无需数据库：
+
+```sh
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
+```
 
 `.env.example` 提供 `FRONTEND_PORT`、`BACKEND_PORT`、`DB_PORT`、`DB_PASSWORD`、`AUTH_KEY` 、`SEED_DEMO` 与 `NETWORK_SUBNET`。修改 `NETWORK_SUBNET` 可避开本机现有容器网段。所有发布的端口绑定本机回环地址。接入独立部署前需配置自己的凭据并按业务范围做独立验收。
 

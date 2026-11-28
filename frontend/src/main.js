@@ -22,6 +22,12 @@ function fail(error) {
 }
 const api = (path, options={})=>request(path, {...options, token:state.session?.token});
 const pages = {cases:casesPage, editor:editorPage, runs:runsPage, evidence:evidencePage};
+const navItems = [
+  ['cases', topic.modules[0]],
+  ['editor', topic.modules[1]],
+  ['runs', topic.modules[2]],
+  ['evidence', topic.modules[4]],
+];
 async function refresh() {
   clearTimeout(timer);
   const key = ++revision;
@@ -47,8 +53,9 @@ async function refresh() {
     fail(error);
     return;
   }
-  const navigation = Object.keys(pages).map((x,index)=>x==='editor'&&state.session.role!=='operator' ? ''
-    : `<a href="#${x}" ${x===page?'aria-current="page"':''}>${esc(topic.modules[index])}</a>`).join('');
+  const navigation = navItems
+    .filter(([key])=>!(key==='editor' && state.session.role!=='operator'))
+    .map(([key,label])=>`<a href="#${key}" ${key===page?'aria-current="page"':''}>${esc(label)}</a>`).join('');
   app.innerHTML=`<header class="masthead"><a class="identity" href="#cases">${esc(topic.name)}</a><div class="user"><span>${esc(roleLabels[state.session.role])}</span><button id="logout" class="secondary">退出</button></div></header>
     <div class="workspace"><nav aria-label="业务模块">${navigation}</nav><main><div id="message" role="alert"></div>${pages[page](state,id)}</main></div>`;
   document.getElementById('logout').addEventListener('click',()=>{setSession(null); void refresh();});
